@@ -1,0 +1,887 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Temperament Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --b1:#a99bff;--b2:#7fd3ff;--b3:#9af0d0;
+  --bg:#eef0ff;--ink:#1d1b3a;--mut:#5b5880;
+  --card:rgba(255,255,255,.62);--glass:rgba(255,255,255,.82);
+  --line:rgba(255,255,255,.95);--acc:#6a5cff;--on:#fff;
+  --sh:rgba(80,70,170,.16);--sh2:rgba(80,70,170,.08);
+  --gold:#c9a84c;--red:#e05050;--green:#2ea87e;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --b1:#5b4bd6;--b2:#1c7fb5;--b3:#17806a;
+  --bg:#0f0e22;--ink:#f1efff;--mut:#aeabd6;
+  --card:rgba(255,255,255,.08);--glass:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.18);--acc:#9a8cff;--on:#12112a;
+  --sh:rgba(0,0,0,.5);--sh2:rgba(0,0,0,.3);
+  --gold:#e8c878;--red:#ff7070;--green:#4fd4a4
+}}
+:root[data-theme="dark"]{
+  --b1:#5b4bd6;--b2:#1c7fb5;--b3:#17806a;
+  --bg:#0f0e22;--ink:#f1efff;--mut:#aeabd6;
+  --card:rgba(255,255,255,.08);--glass:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.18);--acc:#9a8cff;--on:#12112a;
+  --sh:rgba(0,0,0,.5);--sh2:rgba(0,0,0,.3);
+  --gold:#e8c878;--red:#ff7070;--green:#4fd4a4
+}
+:root[data-theme="emerald"]{
+  --b1:#0f6b4f;--b2:#b8923a;--b3:#0a3d33;
+  --bg:#04120f;--ink:#f4efe0;--mut:#9fc7b6;
+  --card:rgba(255,255,255,.07);--glass:rgba(255,255,255,.1);
+  --line:rgba(232,200,120,.28);--acc:#e8c878;--on:#1a1405;
+  --sh:rgba(0,0,0,.55);--sh2:rgba(0,0,0,.3);
+  --gold:#e8c878;--red:#ff9070;--green:#50d4a0
+}
+:root[data-theme="sunset"]{
+  --b1:#ff9a76;--b2:#ff6fa5;--b3:#ffd27a;
+  --bg:#fff1ea;--ink:#3a1d24;--mut:#7d5560;
+  --card:rgba(255,255,255,.58);--glass:rgba(255,255,255,.8);
+  --line:rgba(255,255,255,.95);--acc:#e0503f;--on:#fff;
+  --sh:rgba(160,70,60,.18);--sh2:rgba(160,70,60,.08);
+  --gold:#c9842c;--red:#c03030;--green:#1a8060
+}
+
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:hidden}
+
+/* Animated blobs */
+.bl{pointer-events:none;position:fixed;border-radius:50%;filter:blur(80px);opacity:.7;z-index:-1;animation:fl 20s ease-in-out infinite alternate}
+.bl:nth-child(1){width:65vmax;height:65vmax;background:var(--b1);left:-22vmax;top:-22vmax}
+.bl:nth-child(2){width:58vmax;height:58vmax;background:var(--b2);right:-18vmax;top:8vh;animation-delay:-7s}
+.bl:nth-child(3){width:52vmax;height:52vmax;background:var(--b3);left:8vw;bottom:-26vmax;animation-delay:-13s}
+@keyframes fl{to{transform:translate(7vw,6vh) scale(1.14)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes spin{to{stroke-dashoffset:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 28px 6px var(--acc)}}
+
+main{position:relative;z-index:1;max-width:740px;margin:0 auto;padding:18px 16px 70px}
+
+/* Cards */
+.g{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px;margin:0 0 16px;
+  box-shadow:0 14px 42px var(--sh),inset 0 1px 0 var(--glass);
+  -webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);
+  animation:up .5s ease both}
+.g.hl{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent),0 14px 42px var(--sh)}
+.g.gold-border{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 22%,transparent),0 14px 42px var(--sh)}
+.g.warn{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 20%,transparent),0 14px 42px var(--sh)}
+
+/* Type */
+h1,h2,h3,h4{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;margin:0 0 8px;line-height:1.15}
+h1{font-size:clamp(32px,8vw,52px)}h2{font-size:22px}h3{font-size:17px}h4{font-size:14px;margin:0 0 4px}
+.eb{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:8px}
+.m{color:var(--mut);font-size:14px}
+.lede{font-size:17px;line-height:1.6;margin:0 0 16px}
+.scr{font-style:italic;border-left:3px solid var(--gold);padding:10px 14px;margin:12px 0;border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.scr cite{display:block;font-size:12px;font-style:normal;color:var(--mut);margin-top:4px}
+
+/* Buttons */
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:12px 22px;font:inherit;cursor:pointer;min-height:46px;transition:transform .15s,box-shadow .2s;
+  backdrop-filter:blur(10px)}
+.btn:hover{box-shadow:0 4px 16px var(--sh2)}
+.btn:active{transform:scale(.95)}
+.btn.p{background:linear-gradient(135deg,var(--acc),var(--b2));color:var(--on);border:0;font-weight:700;box-shadow:0 8px 28px var(--sh)}
+.btn.p:hover{box-shadow:0 12px 36px var(--sh),0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+
+/* Theme swatches */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
+.th{display:flex;gap:8px}
+.th i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer;display:block;transition:transform .15s}
+.th i:hover{transform:scale(1.15)}
+.th i.on{outline:2.5px solid var(--acc);outline-offset:2px}
+
+/* Progress bar */
+.bar{height:9px;border-radius:9px;background:rgba(128,120,200,.2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .btn{flex:none;padding:10px 18px;min-height:42px;font-size:14px}
+.tabs .btn.on{background:var(--acc);color:var(--on);border:0;font-weight:700}
+
+/* Quiz options */
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:16px 18px;
+  border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:inherit;cursor:pointer;min-height:58px;transition:transform .15s,background .2s,border-color .2s}
+.opt:hover{border-color:var(--acc)}
+.opt:active{transform:scale(.98)}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1px solid var(--line);font-style:normal}
+.opt.s1,.opt.s2{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 32%,transparent),transparent)}
+.opt.s1 b,.opt.s2 b{background:var(--acc);color:var(--on);border:0}
+
+/* Score bars in results */
+.row{display:flex;gap:10px;align-items:center;margin:10px 0}
+.row span:first-child{width:100px;font-size:14px}
+.row span:last-child{width:44px;text-align:right;font-weight:700;font-size:14px}
+.row .bar{flex:1}
+
+/* Lists */
+ul{margin:6px 0 0;padding-left:20px}li{margin-bottom:5px}
+
+/* Two column */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+
+/* Chips */
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--acc);color:var(--on)}
+.pill.gold{background:var(--gold);color:#1a1200}
+.pill.red{background:var(--red);color:#fff}
+.pill.green{background:var(--green);color:#fff}
+.chip{display:inline-block;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;margin:3px 2px}
+
+/* Match badges */
+.match-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:700;margin-bottom:8px}
+.match-badge.best{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent)}
+.match-badge.good{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.match-badge.work{background:color-mix(in srgb,var(--b2) 18%,transparent);color:var(--b2);border:1px solid color-mix(in srgb,var(--b2) 35%,transparent)}
+.match-badge.hard{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 32%,transparent)}
+
+/* Divider */
+.div{height:1px;background:var(--line);margin:16px 0;border:0}
+
+/* Alert box */
+.alert{padding:14px 16px;border-radius:16px;font-size:14px;margin:10px 0}
+.alert.g{background:color-mix(in srgb,var(--green) 12%,transparent);border:1px solid color-mix(in srgb,var(--green) 30%,transparent)}
+.alert.w{background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
+.alert.r{background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid color-mix(in srgb,var(--red) 28%,transparent)}
+
+/* Score ring */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ring-label{font-size:12px;color:var(--mut);text-align:center}
+.rings{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0}
+
+/* Misc */
+.note{font-size:12.5px;color:var(--mut);margin-top:18px;line-height:1.6}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Stamped verse card */
+.verse-card{padding:18px 20px;border-radius:22px;background:color-mix(in srgb,var(--gold) 10%,transparent);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);margin:14px 0}
+.verse-card p{margin:0;font-size:17px;font-style:italic;line-height:1.65}
+.verse-card cite{display:block;font-size:12px;font-style:normal;font-weight:700;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-top:8px}
+
+/* How you show up */
+.show-up{background:color-mix(in srgb,var(--acc) 7%,transparent);border:1px solid color-mix(in srgb,var(--acc) 20%,transparent);border-radius:18px;padding:16px;margin:12px 0;font-size:14px;line-height:1.65}
+
+/* Growth arc */
+.arc{display:flex;gap:0;margin:12px 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.arc-step{flex:1;padding:12px 10px;text-align:center;font-size:12px;line-height:1.4}
+.arc-step b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.15em;margin-bottom:4px;color:var(--mut)}
+.arc-step:nth-child(1){background:color-mix(in srgb,var(--red) 10%,transparent)}
+.arc-step:nth-child(2){background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.arc-step:nth-child(3){background:color-mix(in srgb,var(--green) 10%,transparent)}
+@media(max-width:460px){.arc{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="bl"></div><div class="bl"></div><div class="bl"></div>
+<main id="v"></main>
+<script>
+/* ─── Data ─────────────────────────────────────────────────────────────────── */
+const TK=["M","S","C","P"],
+COL={M:"#8fa0ff",S:"#ffc94d",C:"#ff7f6b",P:"#6fd9a3"},
+NM={M:"Melancholic",S:"Sanguine",C:"Choleric",P:"Phlegmatic"},
+EM={M:"🔵",S:"🟡",C:"🔴",P:"🟢"};
+
+const Q=[
+  ["When plans suddenly change, I first…","think through what could go wrong and recheck the details","look for the fun in it and improvise","take charge and reset the plan","stay calm and go with the flow"],
+  ["In a group, I am usually the one who…","listens and notices what others miss","lifts the mood and talks to everyone","steers the group toward a decision","keeps the peace and helps everyone get along"],
+  ["After a hard week, I recharge by…","having quiet time alone to think","being around people I enjoy","finishing a goal or project","resting with no demands on me"],
+  ["When someone criticises me, I…","replay it for days and analyse it","feel it sharply but bounce back fast","defend myself and push back","go quiet and avoid the clash"],
+  ["My workspace is usually…","neat, organised and personal","lively, colourful, a bit messy","built for output and speed","comfortable and calm"],
+  ["When I must decide, I…","research thoroughly and fear choosing wrong","follow my gut and the mood","decide fast and act","take my time and avoid pressure"],
+  ["When I am angry, I tend to…","withdraw and brood","explode, then forget it quickly","confront directly and forcefully","swallow it and go silent"],
+  ["A close friend would say I am…","loyal, deep and sensitive","fun, warm and expressive","driven, direct and strong in a crisis","easygoing, patient and steady"],
+  ["Near a deadline, I…","perfect every detail, even if late","start strong and scramble at the end","push everyone and finish early","work steadily but need a nudge to start"],
+  ["Meeting new people, I…","observe first and open up slowly","introduce myself and chat instantly","quickly size up who is capable","stay friendly and low-key"],
+  ["My biggest fear is…","failing or being misunderstood","being rejected or bored","losing control or looking weak","conflict and pressure"],
+  ["My emotions are…","deep, lasting and often hidden","vivid, visible and quick to change","controlled, showing mostly as drive or anger","even and steady, rarely extreme"],
+  ["In a disagreement, I…","remember every detail and carry the hurt","want to make up fast and move on","argue to win","give in to keep the peace"],
+  ["My ideal weekend is…","a good book, art or a deep conversation","a party or a spontaneous trip","a big project or a competition","home, family and no schedule"],
+  ["When leading a team, I…","plan carefully and set high standards","inspire with enthusiasm","set goals and hold people accountable","listen, mediate and avoid pushing"],
+  ["My struggle with time is…","overthinking and over-preparing","forgetfulness and distraction","impatience with slow people","procrastination"],
+  ["When a friend is hurting, I…","feel it deeply and give thoughtful, private care","cheer them up and stay close","offer a plan to fix it","sit with them calmly without judging"],
+  ["I am most energised by…","meaning, depth and getting it right","people, novelty and applause","challenge and winning","harmony and stability"],
+  ["Toward routine, I…","love a well-designed system","get bored and change it","optimise it to go faster","happily keep it going"],
+  ["When I am wrong, I…","feel heavy guilt and punish myself","laugh it off and move on","hate admitting it","agree quickly to end the tension"],
+  ["My speech is…","measured, precise, sometimes sparing","animated, full of stories","blunt and to the point","calm, dry and brief"],
+  ["When life overwhelms me, I tend to…","spiral into worry and self-doubt","chase distraction or excitement","push harder, work more, get irritable","shut down, avoid or numb out"],
+  ["Spiritually, I am drawn to…","deep study, reflection and sacred beauty","joyful worship and fellowship","bold action, mission and leadership","quiet trust, peace and hidden service"],
+  ["Others sometimes find me…","too serious or hard to please","scattered or a bit much","bossy or intense","passive or hard to move"],
+  ["In prayer and devotion, I…","go deep, journal and linger over a single thought","pray aloud with feeling and variety","pray with purpose, bringing requests and action steps","pray quietly and simply, content to rest in God"],
+  ["When my faith is tested, I…","question myself and study it out","seek friends and uplifting worship","push through by sheer determination","go quiet and hope it passes"],
+  ["After I have failed spiritually, I…","sink into guilt and replay it","feel sorry, then move on too quickly","get angry at myself and vow to fix it by force","avoid thinking about it and drift"],
+  ["In church, I am most likely to…","study the sermon and notice the details","greet people and sing with joy","organise or lead something","serve quietly in the background"],
+  ["When I read the Bible, I…","dig deep, cross-reference and ponder","love the stories and share what I found","look for what to do and apply it","read calmly, a little at a time"],
+  ["My spiritual discipline is weakest when…","I feel I am not good enough","it becomes routine or boring","I feel in control and need no one","it takes effort and no one is asking"],
+  ["When I see someone in sin, I tend to…","feel it keenly and judge inwardly","encourage them gently but avoid hard truth","confront them straight away","stay out of it"],
+  ["The temptation I recognise most is…","bitterness, self-pity or perfectionism","impulse, pleasure or approval","anger, control or pride","laziness, avoidance or numbing out"],
+  ["My best work happens when…","I have quiet time, clear standards and room to be thorough","I am with people and variety keeps it fresh","I have authority, goals and a clear target","routines are steady and the team is kind"],
+  ["At work, I get most frustrated by…","sloppy work and unclear expectations","boredom and being ignored","slow people and wasted time","pressure and constant conflict"],
+  ["Starting a new job, I…","study how everything works first","make friends immediately","look for where to take charge","settle in quietly and learn the rhythm"],
+  ["On a team project, I naturally become the…","planner and quality checker","motivator and idea person","leader and driver","peacemaker and steady finisher"],
+  ["When my manager gives harsh feedback, I…","take it to heart and improve privately","feel stung, then shrug it off","bristle and argue the point","nod, then stew quietly"],
+  ["I would rather have a job that is…","meaningful, precise and respected for expertise","social, varied and visible","powerful, challenging and rewarding","stable, calm and secure"],
+  ["When work piles up, I…","make lists and worry about missing something","jump between tasks and lose track","reorganise and delegate fast","freeze or delay until it is urgent"],
+  ["My professional weakness is…","overanalysis and perfectionism","follow-through and detail","impatience and steamrolling","initiative and speaking up"],
+  ["In a relationship, I most need…","deep emotional connection and reassurance","affection, fun and appreciation","respect, loyalty and honesty","peace, calm and no pressure"],
+  ["When my partner upsets me, I…","go quiet and keep a mental record","say it loudly, then forgive fast","confront and demand change","avoid the topic to keep the peace"],
+  ["I show love mostly by…","thoughtful, meaningful gestures and loyalty","words, hugs and surprises","providing, protecting and solving problems","being steady, present and patient"],
+  ["The person I am drawn to is…","sincere, deep and trustworthy","fun, lively and affectionate","capable, confident and driven","gentle, kind and relaxed"],
+  ["My relationship habit is…","slow to trust, testing for sincerity","falling fast and loving the romance","taking the lead and setting the pace","going along and letting things develop"],
+  ["In conflict, I need…","time alone first, then a careful conversation","to talk it out and clear the air quickly","a direct answer and a solution","a calm tone and no shouting"],
+  ["In marriage, my weak spot would be…","moodiness and keeping score","forgetfulness and distraction","controlling and harsh words","passivity and avoiding decisions"],
+  ["A partner would find me hardest when I…","withdraw and expect them to guess","overcommit and let them down","dominate and dismiss feelings","will not engage or decide"]
+];
+
+/* ─── Temperament profiles ──────────────────────────────────────────────────── */
+const T={
+  M:{
+    tag:"The Deep Thinker",
+    color:"#8fa0ff",
+    verse:"Philippians 4:8",
+    verseText:"Whatsoever things are true, whatsoever things are honest, whatsoever things are just, whatsoever things are pure… think on these things.",
+    sum:"You process life at a depth most people never reach. You notice what others miss, feel what others barely sense, and care about truth, beauty and faithfulness with an intensity that is a gift from God.",
+    howGodMade:"God wired you to guard depth, to mourn what is broken, to treasure what is sacred, and to stay when others leave. The prophets and psalmists who wrote Israel's most searching prayers were wired like you.",
+    growthArc:{raw:"Rumination, self-pity and silent scorekeeping",refining:"Deep, honest self-examination before God",redeemed:"Intercession, prophetic sensitivity and faithful long-suffering"},
+    str:"Deep loyalty and faithfulness|Thorough, analytical and detail-minded|Real empathy — you feel others' pain|A love of beauty, truth and excellence",
+    weak:"Rumination — replaying offences for days|Perfectionism and paralysing fear of failure|Moodiness and being hard to please|Slow to trust; withdraws when hurt",
+    stress:"You withdraw, over-analyse, go quiet and begin keeping score. Those closest to you feel locked out without knowing why.",
+    howOthersSeeYou:"Calm, serious, careful — but sometimes as cold, judgmental or hard to read. People often wonder if you are disappointed in them.",
+    howYouSeeYourself:"As honest, principled and caring deeply about things that matter — frustrated that others do not feel the weight of what you feel.",
+    gapBridge:"The gap between how you feel inside and what others perceive is the central wound. The bridge is words: say what you feel before it calculates into resentment.",
+    enemy:"The enemy uses your depth against you: turns longing into bitterness, standards into condemnation, and your replaying of events into a prison of unforgiveness.",
+    devilScheme:"He whispers: 'You are not good enough.' 'They did not really mean it.' 'No one understands you.' 'God is disappointed in you too.'",
+    gift:"Study, intercession, reflection, writing and sincere, searching worship. The Church needs your depth.",
+    call:"Teaching, counselling, writing, music, intercession, research and prophetic ministry.",
+    step:"When the loop starts, pause, name the thought, speak truth aloud (even alone), and go serve one person.",
+    sign:"Calm and observant, asks careful questions, remembers details, opens slowly but is deeply loyal, prefers one-to-one depth over crowds, sensitive to tone and atmosphere.",
+    fit:"Research, analysis and complex systems|Writing, design, music and the arts|Counselling, healthcare and teaching|Quality, audit, compliance and theology",
+    avoid:"Chaotic, constantly shifting environments|High-pressure roles that reward speed over accuracy",
+    style:"You need clear standards, time to think and a quiet space. You do your best work when trusted with depth, not volume.",
+    give:"Devoted, thoughtful and faithful for life. You remember anniversaries, feelings and what truly matters.",
+    need:"Reassurance that you are enough, emotional safety, quality time and honesty without harshness.",
+    blind:"Expecting to be read without speaking|Keeping a silent record of hurts|Withdrawing instead of reaching out"
+  },
+  S:{
+    tag:"The Social Enthusiast",
+    color:"#ffc94d",
+    verse:"1 Peter 5:8",
+    verseText:"Be sober, be vigilant; because your adversary the devil, as a roaring lion, walketh about, seeking whom he may devour.",
+    sum:"You bring warmth, energy and hope into every room. People feel seen and welcome around you. That is a gift — it reflects God's own delight in people.",
+    howGodMade:"God wired you to draw people in, to celebrate what is good, to make the lonely feel found, and to remind heavy hearts that joy is still possible. The disciples who wept and laughed with Jesus had your pulse.",
+    growthArc:{raw:"Impulsiveness, approval-seeking and running from silence",refining:"Choosing depth and follow-through over thrill",redeemed:"Joyful evangelist, warm shepherd and life-giving presence"},
+    str:"Warmth, charm and effortless encouragement|Optimism and quick emotional recovery|Creative, spontaneous storyteller|Natural connector of people",
+    weak:"Impulsiveness and weak follow-through|Craves approval; fears boredom and rejection|Talks more than listens; forgets commitments|Chases novelty over longsuffering",
+    stress:"You seek distraction, excitement or reassurance to escape the discomfort. The quiet is the thing you most need and most avoid.",
+    howOthersSeeYou:"Warm, fun and magnetic — but sometimes as scattered, unreliable or superficial when promises are broken.",
+    howYouSeeYourself:"As genuinely caring, full of life, and frustrated that people read lightness as emptiness. You feel deeply; you just express it differently.",
+    gapBridge:"Your greatest need is to let one or two people see the real weight underneath the smile. That is not weakness — it is the door to genuine intimacy.",
+    enemy:"He offers you pleasure, applause and distraction the moment things get hard. He makes shallow feel safe and silence feel like rejection.",
+    devilScheme:"He whispers: 'You need people to approve of you.' 'Silence means something is wrong.' 'You can deal with the serious stuff later.' 'Just have fun — God will understand.'",
+    gift:"Joyful worship, evangelism, hospitality, encouragement and creating belonging. The Church needs your warmth.",
+    call:"Evangelism, worship leading, youth and community ministry, creative arts and hospitality.",
+    step:"Before acting on an impulse, pause five seconds and ask: what will this cost the people I love in a month's time?",
+    sign:"Animated and quick to laugh, remembers names, tells stories, hugs easily, talks to strangers, often a little late and a lot of fun.",
+    fit:"Sales, marketing, media and events|Teaching, training and hospitality|Public relations and community roles|Creative, customer-facing ministry",
+    avoid:"Isolated, repetitive admin work|Long solo projects with no feedback or people",
+    style:"You need variety, people and regular recognition. Pair up with someone who handles the detail you drop.",
+    give:"Fun, spontaneous affection, encouragement and a lively, warm home.",
+    need:"Genuine appreciation, affection, variety and room to talk and be heard.",
+    blind:"Overpromising and forgetting|Needing constant attention to feel loved|Dodging serious, painful conversations"
+  },
+  C:{
+    tag:"The Driven Leader",
+    color:"#ff7f6b",
+    verse:"James 1:19",
+    verseText:"Let every man be swift to hear, slow to speak, slow to wrath.",
+    sum:"You see the goal, make the decision and move. You are courageous, decisive and built to get hard things done. That strength is from God — it carries missions that others quit.",
+    howGodMade:"God wired you to cut through confusion, to stand when others flee, and to move the people of God into territory they would not reach without you. Nehemiah rebuilt a wall in 52 days. Paul planted churches in hostile cities. Both had your fire.",
+    growthArc:{raw:"Anger, control and running over people to reach the goal",refining:"Leading with questions before commands",redeemed:"Servant leader — strength made humble, vision made generous"},
+    str:"Decisive, confident, natural leadership|Courage and clarity in a crisis|Goal-focused, productive and determined|Practical, strong-willed and reliable under pressure",
+    weak:"Anger, impatience and the need to control|Blunt words that wound without intending to|Genuine difficulty admitting being wrong|Treating people as instruments for the goal",
+    stress:"You push harder, grow irritable, take over and lose the people around you — usually only realising it once they are already hurt.",
+    howOthersSeeYou:"Strong, capable and decisive — but sometimes as harsh, domineering or unapproachable. People may comply while keeping their distance.",
+    howYouSeeYourself:"As efficient and direct — genuinely puzzled why people take things personally when you are simply trying to get the right outcome.",
+    gapBridge:"The gap is between your intent (the goal is good) and your impact (the method wounded someone). Bridging it requires asking before commanding, and apologising before it is demanded.",
+    enemy:"He reframes your drive as righteousness: 'The goal is holy, so the pressure is justified.' He turns impatience into contempt and conviction into pride.",
+    devilScheme:"He whispers: 'Soft people slow the mission.' 'Apologising looks weak.' 'You would not need anyone else if they would just move faster.' 'Control is just good stewardship.'",
+    gift:"Leadership, mission strategy, administration, advocacy and bold stands for truth. The Church needs your courage.",
+    call:"Church planting, mission leadership, administration, advocacy, entrepreneurship and crisis response.",
+    step:"Slow to speak, slow to anger. Before giving a command today, ask a question and wait for the full answer.",
+    sign:"Direct and fast-moving, takes charge of plans, firm handshake, impatient with small talk, competitive, talks goals, rarely cries but shows anger clearly.",
+    fit:"Management, entrepreneurship and operations|Project leadership and strategic planning|Law, politics and mission leadership|Crisis, emergency and change management",
+    avoid:"Roles with no authority, no progress and no clear outcome|Slow, consensus-only environments with no accountability",
+    style:"You need clear goals, real authority and visible results. Keep detail-minded and people-sensitive colleagues close — they protect you from yourself.",
+    give:"Protection, provision, direction and an appetite for large dreams that you then actually pursue.",
+    need:"Respect, plain honesty, loyalty and a partner who is not afraid to push back when you are wrong.",
+    blind:"Dominating every decision as a default|Criticising in the name of helping|Missing the emotional undercurrent in the room"
+  },
+  P:{
+    tag:"The Peaceful Mediator",
+    color:"#6fd9a3",
+    verse:"2 Timothy 1:7",
+    verseText:"For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.",
+    sum:"You are steady, kind, unhurried and safe. People relax around you because you have no agenda against them. That peace is a reflection of God's own nature.",
+    howGodMade:"God wired you to hold steady when everyone else is shaken, to listen when others only talk, and to represent the peace of Christ in ordinary, faithful, hidden ways. The quiet steadiness of Barnabas and Timothy carried the early church.",
+    growthArc:{raw:"Avoidance, silence and drifting through life on the path of least resistance",refining:"Choosing courage over comfort, speaking the hard thing in a kind voice",redeemed:"The steady shepherd — present in every storm, never driven by fear"},
+    str:"Calm, patient and deeply dependable|One of the best listeners in any room|Consistent, loyal and very easy to live with|Quiet humour and genuinely balanced judgement",
+    weak:"Avoids conflict and hard decisions until they become crises|Procrastination and low internal drive|Hides opinions, then resents silently|Numbs out with comfort, screen time or escape",
+    stress:"You shut down, go very quiet, delay everything and hope the problem resolves on its own. It rarely does.",
+    howOthersSeeYou:"Calm, dependable and kind — but sometimes as disengaged, apathetic or impossible to read when something is clearly wrong.",
+    howYouSeeYourself:"As genuinely content and accommodating — not understanding why people want you to 'want things' more loudly.",
+    gapBridge:"The gap is between your deep inner life (which is richer than it appears) and the silence others interpret as indifference. The bridge is one sentence: 'Here is what I actually think.'",
+    enemy:"He rebrands avoidance as peace and labels your silence as maturity. He offers comfort, numbing and drift as the path of least resistance — until you have drifted very far from where God called you.",
+    devilScheme:"He whispers: 'No one wants to hear your opinion anyway.' 'Keeping the peace is the same as being holy.' 'You can deal with it later.' 'God is not really calling you to anything hard.'",
+    gift:"Quiet service, mediation, steady faithful prayer and an unhurried pastoral presence. The Church needs your dependability.",
+    call:"Pastoral care, mediation, counselling, behind-the-scenes service, administration and faithful intercession.",
+    step:"Name the hard thing that is sitting unsaid. Write it down. Say it — kindly — within 24 hours.",
+    sign:"Relaxed pace, calm voice, great listener, says 'I'm fine either way,' keeps steady routines, kind to everyone, rarely rushes or raises their voice.",
+    fit:"Counselling, HR, healthcare and pastoral care|Admin, operations and steady support roles|Mediation, peacemaking and community work|Reliable technical or craft roles",
+    avoid:"Constant confrontation, cold-calling or crisis-to-crisis environments|Cut-throat, high-pressure settings with no relational warmth",
+    style:"You need stable routines, kind teams and clear expectations. Set external deadlines — your internal ones are negotiable.",
+    give:"Patience, peace, long-suffering loyalty and a genuinely safe, restful home.",
+    need:"Gentle encouragement without pressure, predictability and a partner who leads but does not demand.",
+    blind:"Silent resentment that builds invisibly|Refusing to initiate or decide|Leaving your partner to carry decisions alone"
+  }
+};
+
+/* ─── Pairing data ──────────────────────────────────────────────────────────── */
+/* [score, why_works, why_clashes, tip, matchLevel, greenFlags, redFlags, notRightWhen] */
+const PR={
+  MM:[3,
+    "You understand each other's depth, standards and need for quiet. Shared values and loyalty run deep.",
+    "Two sensitive souls can feed worry, perfectionism and unspoken hurt. Neither of you initiates repair easily.",
+    "Assign one of you to be the person who breaks the silence. Schedule joy on purpose — it won't happen organically.",
+    "good",
+    "You both value meaning over noise|Deep conversations feel natural|Neither forces the other to be 'on'",
+    "Shared worry spirals into shared despair|Neither speaks hurts aloud — they just accumulate|Creative tension turns critical",
+    "This pairing struggles when neither person will name the problem. If both of you have retreated to silence for more than a week, something is wrong and needs to be spoken."
+  ],
+  MS:[4,
+    "Their warmth and laughter lift your heaviness; you give them depth, stability and the kind of loyalty they rarely receive.",
+    "The Sanguine's carelessness wounds the Melancholic's trust slowly. The Melancholic's seriousness can make the Sanguine feel perpetually judged.",
+    "Sanguine: keep the small promises — they matter enormously. Melancholic: say when you are hurt the same day.",
+    "best",
+    "Warmth and depth complement each other naturally|One brings steadiness, the other brings light|Both feel genuinely needed",
+    "Sanguine reads Melancholic's silence as displeasure|Melancholic's standards feel exhausting over time|Trust erodes slowly through broken small commitments",
+    "This pairing is not right when the Melancholic has built a silent list of grievances and the Sanguine has stopped noticing. Without the Melancholic speaking and the Sanguine slowing down, the gap grows invisibly."
+  ],
+  MC:[2,
+    "Strength and depth together: a Choleric who can execute and a Melancholic who plans it right can be formidable.",
+    "Choleric bluntness cuts a sensitive heart repeatedly. Melancholic silence reads to a Choleric as passive resistance.",
+    "Choleric: soften your delivery — a kind tone costs nothing. Melancholic: speak the hurt the same day, do not store it.",
+    "hard",
+    "Both value excellence and dislike mediocrity|Deep loyalty when trust is built|Complementary strengths in work and mission",
+    "Choleric treats Melancholic's feelings as obstacles|Melancholic's withdrawal feels like manipulation to a Choleric|Neither apologises naturally",
+    "This is the hardest pairing for a Melancholic. If the Choleric never slows to ask how you feel, and you never speak the injury — the relationship will run on function and slowly lose its soul. It is not right when neither person is willing to change first."
+  ],
+  MP:[4,
+    "A quiet, loyal and low-drama partnership with a shared love of a calm, ordered home.",
+    "Both avoid conflict, so issues go unspoken until they calcify into distance. Decisions stall.",
+    "Hold a weekly honest conversation — name one thing each that needs attention.",
+    "good",
+    "No one is fighting for dominance|Both feel genuinely safe|Stability and depth make a solid home",
+    "Problems are avoided until they are crises|Neither person drives growth or decision|Life can drift comfortably in the wrong direction",
+    "This pairing is not right when both people are using the relationship's peace as a reason never to address anything hard. Peace without truth is not biblical peace — it is avoidance with a pleasant face."
+  ],
+  SS:[3,
+    "Laughter, spontaneity and genuine shared fun. Life is never boring.",
+    "Nobody tracks the budget, calendar or follow-through. Both need attention; neither wants to give it up.",
+    "Assign roles explicitly: one person owns money and logistics, the other owns social and hospitality.",
+    "work",
+    "Warmth and joy are doubled|Both are forgiving and quick to restore|Life feels alive together",
+    "Commitments pile up and fall through|Neither plans for hard seasons|Emotional immaturity compounds",
+    "This pairing struggles when fun runs out. Hard seasons — grief, illness, financial pressure — reveal whether there is depth beneath the energy. Without one person choosing to grow toward steadiness, life becomes chaos."
+  ],
+  SC:[3,
+    "High energy, ambition, social drive and a shared bias for action. Together you can move things.",
+    "Control versus freedom: the Choleric criticises disorder and the Sanguine resists orders. Both have strong wills.",
+    "Agree clearly who decides what, and keep humour in the room when you disagree.",
+    "work",
+    "Both are action-oriented and rarely paralysed|Energy and charisma are amplified|Neither is passive",
+    "Choleric sees Sanguine as irresponsible|Sanguine experiences Choleric as domineering|Power struggles erupt visibly",
+    "Not right when the Choleric is constantly correcting and the Sanguine is constantly dodging accountability. If the Sanguine feels controlled and the Choleric feels disrespected, the relationship runs on conflict rather than strength."
+  ],
+  SP:[4,
+    "A relaxed, warm pairing: the Sanguine brings spark and colour; the Phlegmatic brings steadiness and safety.",
+    "The Sanguine may overextend and the Phlegmatic may feel pushed or quietly overlooked when the Sanguine's social life takes over.",
+    "Plan both rest and adventure deliberately — do not let one temperament set the whole agenda.",
+    "best",
+    "One brings warmth, the other brings calm — a genuinely comfortable combination|Phlegmatic is patient enough to absorb Sanguine energy|Sanguine draws the Phlegmatic out",
+    "Sanguine can run the relationship's social budget into the ground|Phlegmatic's quiet withdrawal goes unnoticed until it is deep|Neither holds the other accountable well",
+    "Not right when the Phlegmatic has completely disappeared into the Sanguine's world and lost any sense of their own needs. If the Phlegmatic has stopped voicing preferences at all, something has been lost."
+  ],
+  CC:[2,
+    "Shared ambition, mutual respect for strength and a partnership that gets things done.",
+    "Power struggles erupt when neither yields. Anger is both people's first language.",
+    "Divide territory clearly and be the first to apologise — that act alone will change the dynamic.",
+    "hard",
+    "Both are strong enough to handle honesty|Neither is fragile or easily broken|A shared mission can unite two strong wills",
+    "Every disagreement risks becoming a war|Neither yields without a fight|Home can feel like a boardroom",
+    "Not right when neither person can name the last time they apologised first. Two Cholerics without God's humility working in both of them will simply exhaust each other and everyone around them."
+  ],
+  CP:[4,
+    "A natural pairing of direction and steadiness: the Choleric leads, the Phlegmatic stabilises. Classic strengths.",
+    "The Choleric can steamroll without realising it. The Phlegmatic's silent resentment builds slowly and is never voiced until it is a wall.",
+    "Phlegmatic: speak your real opinion early. Choleric: ask for it and then genuinely wait for the full answer.",
+    "best",
+    "Leadership and stability complement each other well|Phlegmatic absorbs Choleric intensity without fleeing|Choleric provides direction the Phlegmatic appreciates",
+    "Phlegmatic's resentment is invisible until it is total|Choleric never slows enough to ask what the Phlegmatic actually wants|The Phlegmatic eventually stops trying",
+    "Not right when the Phlegmatic has stopped having opinions and the Choleric has stopped asking. A relationship where one person always decides and the other always complies is not a partnership — it is management."
+  ],
+  PP:[3,
+    "A gentle, peaceful and stable home with no drama and genuine kindness.",
+    "Both avoid decisions and growth. Life can drift comfortably in the wrong direction for years.",
+    "Set shared goals with specific dates. Use an outside voice — a pastor or mentor — to keep you moving.",
+    "work",
+    "Home feels genuinely safe and restful|No power struggles or loud conflict|Both are loyal and unhurried",
+    "Nothing difficult ever gets addressed|Growth requires external pressure|Faith can become comfortable habit rather than living conviction",
+    "Not right when both people are using the relationship's calm as permission to never grow. The Bible calls the Phlegmatic toward courage, not comfort. If neither person is challenging the other, that is not peace — it is spiritual stagnation."
+  ]
+};
+
+const LB={4:"Natural fit",3:"Workable with real awareness",2:"Challenging — needs sustained effort"};
+const ML={best:"✦ Best Match",good:"✓ Good Match",work:"⚡ Workable — needs awareness",hard:"⚠ Hard Pairing"};
+const MC_COL={best:"green",good:"gold",work:"work",hard:"hard"};
+
+const SEC=["Your core wiring","Your spiritual life","Your work","Your relationships"],
+      NN=[24,8,8,8];
+
+const sOf=i=>i<24?0:i<32?1:i<40?2:3;
+
+let ST={q:0,p:[],o:[],tab:0,cur:[]};
+const $=s=>document.querySelector(s),
+      sh=a=>[...a].sort(()=>Math.random()-.5);
+
+const L=s=>"<ul>"+s.split("|").map(x=>"<li>"+x+"</li>").join("")+"</ul>";
+
+function theme(t){
+  document.documentElement.dataset.theme=t;
+  try{localStorage.setItem("ts",t)}catch(e){}
+  document.querySelectorAll(".th i").forEach(i=>i.classList.toggle("on",i.dataset.t==t))
+}
+
+function topbar(){
+  const d=[
+    ["light","linear-gradient(135deg,#a99bff,#7fd3ff)"],
+    ["dark","linear-gradient(135deg,#2b2a6b,#1c7fb5)"],
+    ["emerald","linear-gradient(135deg,#0a3d33,#e8c878)"],
+    ["sunset","linear-gradient(135deg,#ff9a76,#ff6fa5)"]
+  ];
+  return '<div class="top"><div class="eb" style="margin:0">✦ Temperament Studio</div><div class="th">'+
+    d.map(x=>'<i data-a="th" data-t="'+x[0]+'" title="'+x[0]+'" style="background:'+x[1]+'"></i>').join("")+
+    '</div></div>';
+}
+
+function show(h){
+  $("#v").innerHTML=topbar()+h;
+  theme(document.documentElement.dataset.theme);
+  try{scrollTo(0,0)}catch(e){}
+}
+
+/* ─── Home screen ───────────────────────────────────────────────────────────── */
+function home(){
+  show(`
+    <div class="g hl">
+      <div class="eb">Know your design</div>
+      <h1>Discover how God wired you.</h1>
+      <p class="lede">48 questions across four areas — core wiring, faith, work and relationships — reveal your temperament blend, your God-given strengths, your spiritual battle points, your best-fit calling, and who you are most and least naturally suited to love.</p>
+      <button class="btn p" data-a="go" style="font-size:17px;padding:16px 32px">Begin the assessment →</button>
+      <p class="note">About 10–15 minutes. For each question, tap the answer most like you, then the one next closest. Tap again to undo. Use Back to change earlier answers.<br><br>Answer how you <em>really are</em>, not how you wish to be. This tool is built on the classical four-temperament model used by Christian thinkers from Augustine to Tim LaHaye. It is a reflective aid for self-knowledge and spiritual growth — not a clinical diagnosis or a validated psychological test. Temperament describes your default wiring, never an excuse for sin. If you are struggling with persistent low mood, anxiety or uncontrolled anger, please also speak with a qualified professional.</p>
+    </div>
+    <div class="two">
+      <div class="g"><div class="eb">What you get</div><ul>
+        <li>Your primary + secondary temperament</li>
+        <li>How you are wired spiritually</li>
+        <li>Your enemy's specific strategy against you</li>
+        <li>Your God-designed growth arc</li>
+        <li>Your best-fit work and calling</li>
+        <li>Detailed relationship compatibility</li>
+        <li>Clear "best match" and "hard pairing" guidance</li>
+      </ul></div>
+      <div class="g"><div class="eb">The four temperaments</div>
+        <p style="margin:0 0 8px"><span style="color:#8fa0ff;font-weight:700">🔵 Melancholic</span> — deep, analytical, loyal</p>
+        <p style="margin:0 0 8px"><span style="color:#ffc94d;font-weight:700">🟡 Sanguine</span> — warm, expressive, social</p>
+        <p style="margin:0 0 8px"><span style="color:#ff7f6b;font-weight:700">🔴 Choleric</span> — driven, decisive, bold</p>
+        <p style="margin:0"><span style="color:#6fd9a3;font-weight:700">🟢 Phlegmatic</span> — calm, steady, peacemaking</p>
+      </div>
+    </div>
+  `);
+}
+
+/* ─── Quiz ──────────────────────────────────────────────────────────────────── */
+function gq(q){
+  ST.q=q;
+  const p=ST.p[q],o=ST.o[q];
+  ST.cur=p?p.map(t=>o.findIndex(x=>TK[x]==t)):[];
+  quiz();
+}
+
+function quiz(){
+  const q=Q[ST.q],o=ST.o[ST.q],c=ST.cur,sec=sOf(ST.q),
+        pc=Math.round(ST.q/Q.length*100);
+  show(`
+    <div class="g">
+      <div class="eb">${SEC[sec]}</div>
+      <div class="m">Question ${ST.q+1} of ${Q.length}</div>
+      <div class="bar" style="margin:8px 0 20px">
+        <i style="width:${pc}%;background:linear-gradient(90deg,var(--acc),var(--b2))"></i>
+      </div>
+      <h2>${q[0]}</h2>
+      <p class="m" style="margin:0 0 4px">Tap your closest match <strong>(1)</strong>, then the next closest <strong>(2)</strong>. Tap again to undo.</p>
+      ${o.map((t,i)=>{
+        const n=c.indexOf(i)+1;
+        return `<button class="opt${n?' s'+n:''}" data-a="opt" data-i="${i}"><b>${n||""}</b><span>${q[t+1]}</span></button>`;
+      }).join("")}
+      <div class="row" style="margin-top:18px;justify-content:space-between">
+        <button class="btn" data-a="back">← Back</button>
+        <button class="btn p" data-a="next"${c.length==2?"":" disabled"}>${ST.q==Q.length-1?"See my result →":"Next →"}</button>
+      </div>
+    </div>
+  `);
+}
+
+/* ─── Scoring ───────────────────────────────────────────────────────────────── */
+function res(){
+  const D=[0,1,2,3].map(()=>({M:0,S:0,C:0,P:0}));
+  const A={M:0,S:0,C:0,P:0};
+  ST.p.forEach((p,i)=>{
+    const s=sOf(i);
+    D[s][p[0]]+=2;D[s][p[1]]+=1;
+    A[p[0]]+=2;A[p[1]]+=1;
+  });
+  ST.D=D;ST.sc=A;
+  ST.r=TK.slice().sort((a,b)=>A[b]-A[a]);
+  ST.tab=0;
+  draw();
+}
+
+const bars=(o,mx,ks)=>ks.map(k=>`
+  <div class="row">
+    <span>${EM[k]} ${NM[k]}</span>
+    <div class="bar"><i style="width:${Math.round(o[k]/mx*100)}%;background:${COL[k]}"></i></div>
+    <span>${Math.round(o[k]/mx*100)}%</span>
+  </div>`).join("");
+
+const dtop=s=>TK.slice().sort((a,b)=>ST.D[s][b]-ST.D[s][a]||ST.sc[b]-ST.sc[a])[0];
+
+/* ─── Draw results ──────────────────────────────────────────────────────────── */
+function draw(){
+  const sc=ST.sc,pr=ST.r[0],se=ST.r[1],t=T[pr],
+        blend=sc[pr]-sc[se]<=8,
+        tabs=["Overview","Spirit","Career","Love","Match"];
+  let c="";
+
+  const note=d=>d!=pr?`<p class="m" style="margin:10px 0 0">Your overall wiring is <strong>${NM[pr]}</strong>, but in this life area you lean <strong>${NM[d]}</strong>.</p>`:"";
+
+  /* ── Tab 0: Overview ───────────────────────────────────────────────────── */
+  if(ST.tab===0){
+    const pct=v=>Math.round(v/96*100);
+    c=`
+      <div class="g hl">
+        <div class="eb">Your result</div>
+        <h1 style="color:${t.color}">${EM[pr]} ${NM[pr]}${blend?" · "+EM[se]+" "+NM[se]:""}</h1>
+        <p class="lede">${t.tag}. ${blend?`You are a close blend of ${NM[pr]} and ${NM[se]}. `:`Your strongest secondary tendency is ${NM[se]}. `}${t.sum}</p>
+        ${bars(sc,96,ST.r)}
+      </div>
+
+      <div class="g">
+        <div class="eb">How God made you</div>
+        <p style="margin:0">${t.howGodMade}</p>
+        <div class="verse-card">
+          <p>"${t.verseText}"</p>
+          <cite>${t.verse}</cite>
+        </div>
+      </div>
+
+      <div class="g">
+        <div class="eb">How you lean in each area</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+          ${SEC.map((n,i)=>`<span class="chip"><span style="color:${COL[dtop(i)]};font-weight:700">${EM[dtop(i)]} ${NM[dtop(i)]}</span> · ${n.replace("Your ","")}</span>`).join("")}
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="g">
+          <div class="eb">Strengths God gave you</div>
+          ${L(t.str)}
+        </div>
+        <div class="g">
+          <div class="eb">Weaknesses to watch</div>
+          ${L(t.weak)}
+        </div>
+      </div>
+
+      <div class="g">
+        <div class="eb">Under stress</div>
+        <p style="margin:0 0 10px">${t.stress}</p>
+        <hr class="div">
+        <div class="eb">How others see you</div>
+        <p style="margin:0 0 10px">${t.howOthersSeeYou}</p>
+        <div class="show-up">
+          <strong>How you see yourself</strong><br>${t.howYouSeeYourself}
+        </div>
+        <p class="m" style="margin:6px 0 0">Bridging the gap: ${t.gapBridge}</p>
+        ${se?`<hr class="div"><p class="m" style="margin:0">Your secondary <strong>${NM[se]}</strong> tendency also brings: ${T[se].str.split("|")[0].toLowerCase()} — but can add: ${T[se].weak.split("|")[0].toLowerCase()}.</p>`:""}
+      </div>
+
+      <div class="g">
+        <div class="eb">Your growth arc</div>
+        <div class="arc">
+          <div class="arc-step"><b>Flesh</b>${t.growthArc.raw}</div>
+          <div class="arc-step"><b>Refining</b>${t.growthArc.refining}</div>
+          <div class="arc-step"><b>Redeemed</b>${t.growthArc.redeemed}</div>
+        </div>
+        <p class="m" style="margin:4px 0 0">Your temperament is never an excuse. Grace is always stronger than your default wiring.</p>
+      </div>
+    `;
+  }
+
+  /* ── Tab 1: Spirit ─────────────────────────────────────────────────────── */
+  if(ST.tab===1){
+    const d=dtop(1),u=T[d];
+    c=`
+      <div class="g hl">
+        <div class="eb">Your spiritual pattern</div>
+        <h2 style="color:${COL[d]}">${EM[d]} ${NM[d]} in faith</h2>
+        <p style="margin:4px 0 14px">${u.howGodMade}</p>
+        ${bars(ST.D[1],16,ST.r)}
+        ${note(d)}
+      </div>
+
+      <div class="g">
+        <div class="verse-card">
+          <p>"${u.verseText}"</p>
+          <cite>${u.verse}</cite>
+        </div>
+        <div class="eb" style="margin-top:16px">Your spiritual gift to the Church</div>
+        <p style="margin:0 0 10px">${u.gift}</p>
+        <div class="eb">Your likely calling</div>
+        <p style="margin:0">${u.call}</p>
+      </div>
+
+      <div class="g warn">
+        <div class="eb">How the enemy targets you</div>
+        <p style="margin:0 0 10px"><strong>${u.enemy}</strong></p>
+        <p style="margin:0">${u.devilScheme}</p>
+      </div>
+
+      <div class="g">
+        <div class="eb">Your growth arc in faith</div>
+        <div class="arc">
+          <div class="arc-step"><b>Flesh</b>${u.growthArc.raw}</div>
+          <div class="arc-step"><b>Refining</b>${u.growthArc.refining}</div>
+          <div class="arc-step"><b>Redeemed</b>${u.growthArc.redeemed}</div>
+        </div>
+      </div>
+
+      <div class="g gold-border">
+        <div class="eb">Your next step</div>
+        <p style="margin:0 0 10px">${u.step}</p>
+        <p class="m" style="margin:0">Temperament describes your default pathway — never an excuse for sin. The Holy Spirit is not limited by your wiring; He works through it.</p>
+      </div>
+    `;
+  }
+
+  /* ── Tab 2: Career ─────────────────────────────────────────────────────── */
+  if(ST.tab===2){
+    const d=dtop(2),u=T[d];
+    c=`
+      <div class="g hl">
+        <div class="eb">Your work pattern</div>
+        <h2 style="color:${COL[d]}">${EM[d]} ${NM[d]} at work</h2>
+        ${bars(ST.D[2],16,ST.r)}
+        ${note(d)}
+      </div>
+
+      <div class="two">
+        <div class="g">
+          <div class="eb">You thrive in</div>
+          ${L(u.fit)}
+        </div>
+        <div class="g warn">
+          <div class="eb">You struggle in</div>
+          ${L(u.avoid)}
+        </div>
+      </div>
+
+      <div class="g">
+        <div class="eb">How you work best</div>
+        <p style="margin:0 0 10px">${u.style}</p>
+        <hr class="div">
+        <div class="eb">Your professional weakness</div>
+        ${L(T[pr].weak.split("|").slice(0,2).join("|"))}
+      </div>
+
+      <div class="g gold-border">
+        <div class="eb">Your second edge</div>
+        <p style="margin:0">With <strong>${NM[se]}</strong> as your next tendency, you may also suit: ${T[se].fit.split("|").slice(0,2).join(", ").toLowerCase()}.</p>
+      </div>
+    `;
+  }
+
+  /* ── Tab 3: Love ───────────────────────────────────────────────────────── */
+  if(ST.tab===3){
+    const d=dtop(3),u=T[d];
+    c=`
+      <div class="g hl">
+        <div class="eb">Your love pattern</div>
+        <h2 style="color:${COL[d]}">${EM[d]} ${NM[d]} in love</h2>
+        ${bars(ST.D[3],16,ST.r)}
+        ${note(d)}
+      </div>
+
+      <div class="two">
+        <div class="g">
+          <div class="eb">What you give</div>
+          <p style="margin:0">${u.give}</p>
+        </div>
+        <div class="g">
+          <div class="eb">What you need</div>
+          <p style="margin:0">${u.need}</p>
+        </div>
+      </div>
+
+      <div class="g warn">
+        <div class="eb">Your blind spots as a partner</div>
+        ${L(u.blind)}
+      </div>
+
+      <div class="g">
+        <div class="eb">How others read your love style</div>
+        <p style="margin:0">${u.howOthersSeeYou}</p>
+        <div class="show-up" style="margin-top:12px">
+          <strong>What to do with this</strong><br>${u.gapBridge}
+        </div>
+      </div>
+
+      <div class="g gold-border">
+        <div class="eb">A reminder that matters</div>
+        <p class="m" style="margin:0">Shared faith, Christlike character, genuine values and spiritual maturity matter <em>far</em> more than temperament compatibility. Use the Match tab to understand patterns — not to screen people out. God's grace is not limited to easy pairings.</p>
+      </div>
+    `;
+  }
+
+  /* ── Tab 4: Match ──────────────────────────────────────────────────────── */
+  if(ST.tab===4){
+    const d=dtop(3);
+    const ps=TK.map(k=>{
+      const key=[d,k].sort((a,b)=>TK.indexOf(a)-TK.indexOf(b)).join("");
+      return{k,d:PR[key]};
+    }).sort((a,b)=>b.d[0]-a.d[0]);
+
+    const badgeHtml=x=>`<span class="match-badge ${x.d[4]}">${ML[x.d[4]]}</span>`;
+
+    c=`
+      <div class="g">
+        <div class="eb">Compatibility guide for ${EM[d]} ${NM[d]}</div>
+        <p class="m" style="margin:0 0 10px">These ratings show how naturally two temperaments flow together — not who you should or should not marry. Every pairing can flourish with maturity, humility and shared faith. Every pairing can fail without them.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+          <span class="match-badge best">${ML.best}</span>
+          <span class="match-badge good">${ML.good}</span>
+          <span class="match-badge work">${ML.work}</span>
+          <span class="match-badge hard">${ML.hard}</span>
+        </div>
+      </div>
+
+      ${ps.map(x=>`
+        <div class="g${x.d[4]==='hard'?' warn':x.d[4]==='best'?' gold-border':''}">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap">
+            <h2 style="color:${COL[x.k]};margin:0">${EM[x.k]} ${NM[x.k]}${x.k===d?" <span style='font-size:14px;color:var(--mut)'>(like you)</span>":""}</h2>
+            ${badgeHtml(x)}
+          </div>
+
+          <p class="m" style="margin:6px 0 14px">${LB[x.d[0]]}</p>
+
+          <div class="eb">How to recognise a ${NM[x.k]}</div>
+          <p style="margin:0 0 14px;font-size:14px">${T[x.k].sign}</p>
+
+          <div class="two">
+            <div>
+              <div class="eb" style="color:var(--green)">✓ Why it works</div>
+              <p style="margin:0;font-size:14px">${x.d[1]}</p>
+            </div>
+            <div>
+              <div class="eb" style="color:var(--red)">✗ Why it clashes</div>
+              <p style="margin:0;font-size:14px">${x.d[2]}</p>
+            </div>
+          </div>
+
+          <hr class="div">
+
+          <div class="eb">Green flags in this pairing</div>
+          ${L(x.d[5])}
+
+          <div class="eb" style="margin-top:12px;color:var(--red)">Red flags to watch</div>
+          ${L(x.d[6])}
+
+          <div class="alert ${x.d[4]==='hard'?'r':x.d[4]==='best'?'g':'w'}" style="margin-top:12px">
+            <strong>When this pairing is not right:</strong> ${x.d[7]}
+          </div>
+
+          <p class="m" style="margin:10px 0 0"><strong>Practical tip:</strong> ${x.d[3]}</p>
+
+          <hr class="div">
+          <div class="two" style="margin-top:0">
+            <div><div class="eb">Their strengths</div>${L(T[x.k].str.split("|").slice(0,3).join("|"))}</div>
+            <div><div class="eb">Their weaknesses</div>${L(T[x.k].weak.split("|").slice(0,3).join("|"))}</div>
+          </div>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  show(`
+    <div class="tabs">
+      ${tabs.map((x,i)=>`<button type="button" class="btn${i===ST.tab?" on":""}" data-a="tab" data-i="${i}">${x}</button>`).join("")}
+    </div>
+    ${c}
+    <div class="g" style="text-align:center;margin-top:8px">
+      <button type="button" class="btn" data-a="rt">↩ Retake the assessment</button>
+    </div>
+  `);
+}
+
+/* ─── Event delegation ──────────────────────────────────────────────────────── */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-a]");
+  if(!el||el.disabled)return;
+  const a=el.dataset.a;
+  if(a==="go")gq0();
+  else if(a==="th")theme(el.dataset.t);
+  else if(a==="opt"){
+    const i=+el.dataset.i,j=ST.cur.indexOf(i);
+    if(j>-1)ST.cur.splice(j,1);
+    else if(ST.cur.length<2)ST.cur.push(i);
+    quiz();
+  }
+  else if(a==="next"){
+    ST.p[ST.q]=ST.cur.map(i=>TK[ST.o[ST.q][i]]);
+    ST.q+1<Q.length?gq(ST.q+1):res();
+  }
+  else if(a==="back"){ST.q>0?gq(ST.q-1):home()}
+  else if(a==="tab"){ST.tab=+el.dataset.i;draw()}
+  else if(a==="rt")home();
+});
+
+function gq0(){
+  ST={q:0,p:[],o:Q.map(()=>sh([0,1,2,3])),tab:0,cur:[]};
+  quiz();
+}
+
+/* ─── Init ──────────────────────────────────────────────────────────────────── */
+let th0;
+try{th0=localStorage.getItem("ts")}catch(e){}
+if(!th0)th0=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=th0;
+home();
+</script>
+</body>
+</html>
